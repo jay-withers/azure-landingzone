@@ -286,3 +286,11 @@ sources, so a plan fails until the dependency has been applied at least once:
 `governance` needs `management`, and `landingzones` needs `connectivity`. A new
 component's first apply is therefore by hand, or comes from a manual run that
 applies its dependency first.
+
+## Decisions not to re-litigate
+
+Changes considered and declined, one line each: what, why not, and what
+would change the answer. Reviews read this first, so they don't propose
+them again.
+
+- None yet.
