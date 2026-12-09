@@ -79,7 +79,7 @@ resource "azurerm_firewall_policy_rule_collection_group" "egress" {
 resource "azurerm_public_ip" "firewall" {
   count = var.firewall_enabled ? 1 : 0
 
-  name                = "${module.naming.public_ip.name}-afw"
+  name                = "${local.names.public_ip}-afw"
   location            = var.location
   resource_group_name = module.resource_group.name
   allocation_method   = "Static"
@@ -92,7 +92,7 @@ resource "azurerm_public_ip" "firewall" {
 resource "azurerm_public_ip" "firewall_management" {
   count = var.firewall_enabled && local.firewall_management_required ? 1 : 0
 
-  name                = "${module.naming.public_ip.name}-afw-mgmt"
+  name                = "${local.names.public_ip}-afw-mgmt"
   location            = var.location
   resource_group_name = module.resource_group.name
   allocation_method   = "Static"
@@ -103,7 +103,7 @@ resource "azurerm_public_ip" "firewall_management" {
 resource "azurerm_firewall" "this" {
   count = var.firewall_enabled ? 1 : 0
 
-  name                = module.naming.firewall.name
+  name                = local.names.firewall
   location            = var.location
   resource_group_name = module.resource_group.name
   sku_name            = "AZFW_VNet"

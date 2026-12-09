@@ -1,11 +1,3 @@
-module "naming" {
-  #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/naming/azurerm"
-  version = "~> 0.4.4"
-
-  suffix = [var.workload, var.environment]
-}
-
 module "resource_group" {
   #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
   source  = "Azure/avm-res-resources-resourcegroup/azurerm"
@@ -15,7 +7,7 @@ module "resource_group" {
   # plan (and the nightly drift check) would show a change forever.
   enable_telemetry = false
 
-  name     = module.naming.resource_group.name
+  name     = local.names.resource_group
   location = var.location
   tags     = local.tags
 }
@@ -29,7 +21,7 @@ module "resource_group" {
 # which is the correct trade in a lab and is not in production. Raise it
 # deliberately rather than removing it.
 resource "azurerm_log_analytics_workspace" "this" {
-  name                = module.naming.log_analytics_workspace.name
+  name                = local.names.log_analytics_workspace
   location            = var.location
   resource_group_name = module.resource_group.name
   sku                 = "PerGB2018"

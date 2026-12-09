@@ -8,7 +8,7 @@ resource "azurerm_monitor_activity_log_alert" "service_health" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
   name                = "alert-servicehealth-${var.environment}"
-  resource_group_name = module.management_naming.resource_group.name
+  resource_group_name = local.management_names.resource_group
   location            = "global"
   scopes              = [data.azurerm_subscription.current.id]
   description         = "Azure incidents, maintenance, security advisories and action-required notices affecting this subscription."
@@ -37,7 +37,7 @@ resource "azurerm_monitor_activity_log_alert" "admin_failures" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
   name                = "alert-adminfailures-${var.environment}"
-  resource_group_name = module.management_naming.resource_group.name
+  resource_group_name = local.management_names.resource_group
   location            = "global"
   scopes              = [data.azurerm_subscription.current.id]
   description         = "Any failed administrative operation at subscription scope — most often a Deny-effect policy blocking a deploy."
@@ -64,7 +64,7 @@ resource "azurerm_monitor_activity_log_alert" "privilege_change" {
   for_each = length(var.alert_emails) > 0 ? local.privilege_change_operations : {}
 
   name                = "alert-${each.key}-${var.environment}"
-  resource_group_name = module.management_naming.resource_group.name
+  resource_group_name = local.management_names.resource_group
   location            = "global"
   scopes              = [data.azurerm_subscription.current.id]
   description         = "${each.value} succeeded or was attempted anywhere in the subscription."

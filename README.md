@@ -157,8 +157,8 @@ all free.
 ## How components find each other
 
 Components do **not** read each other's state. A consumer reconstructs the
-producer's resource names by driving the same `Azure/naming` module with the
-producer's suffix, then looks the resource up with a data source —
+producer's resource names in its own `locals.naming.tf`, with the same formula
+and the producer's suffix, then looks the resource up with a data source —
 [`governance/data.tf`](terraform/governance/data.tf) is the worked example.
 
 This is why: the lookup is byte-identical whether state is local or remote, whether

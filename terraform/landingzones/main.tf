@@ -4,16 +4,6 @@
 # (azurerm_resource_group_policy_assignment scopes fine), cost grouping, and
 # `az group delete` as a teardown primitive. What it loses: quota isolation, since
 # vCPU and public IP limits are subscription-wide.
-module "naming" {
-  #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/naming/azurerm"
-  version = "~> 0.4.4"
-
-  for_each = var.landing_zones
-
-  suffix = [each.key, var.environment]
-}
-
 # The landing zone. Note the workload deploying into this does NOT create it — it
 # looks the group up and deploys into it, because the group is the thing being
 # vended and its identity has no rights to create resource groups.
@@ -28,7 +18,7 @@ module "resource_group" {
 
   for_each = var.landing_zones
 
-  name     = module.naming[each.key].resource_group.name
+  name     = local.names[each.key].resource_group
   location = var.location
 
   tags = merge(local.tags, {
@@ -45,7 +35,7 @@ module "resource_group" {
 resource "azurerm_user_assigned_identity" "lz" {
   for_each = var.landing_zones
 
-  name                = module.naming[each.key].user_assigned_identity.name
+  name                = local.names[each.key].user_assigned_identity
   location            = var.location
   resource_group_name = module.resource_group[each.key].name
   tags                = local.tags

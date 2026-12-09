@@ -11,7 +11,7 @@ module "nsg_privatelink" {
   # plan (and the nightly drift check) would show a change forever.
   enable_telemetry = false
 
-  name      = "${module.naming.network_security_group.name}-privatelink"
+  name      = "${local.names.network_security_group}-privatelink"
   location  = var.location
   parent_id = module.resource_group.resource_id
   tags      = local.tags
@@ -26,7 +26,7 @@ module "vnet" {
   # plan (and the nightly drift check) would show a change forever.
   enable_telemetry = false
 
-  name          = module.naming.virtual_network.name
+  name          = local.names.virtual_network
   location      = var.location
   parent_id     = module.resource_group.resource_id
   address_space = [var.vnet_address_space]
@@ -37,7 +37,7 @@ module "vnet" {
 # Spokes associate their subnets to this table to send egress through the hub.
 # The default route only exists while the firewall does — see main.firewall.tf.
 resource "azurerm_route_table" "spoke_egress" {
-  name                = "${module.naming.route_table.name}-spoke"
+  name                = "${local.names.route_table}-spoke"
   location            = var.location
   resource_group_name = module.resource_group.name
   tags                = local.tags
