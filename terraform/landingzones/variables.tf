@@ -76,8 +76,6 @@ variable "landing_zones" {
 
   default = {}
 
-  # The key also names the landing zone's state container, which is the stricter
-  # of the two constraints.
   validation {
     condition     = alltrue([for key in keys(var.landing_zones) : can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", key)) && !strcontains(key, "--")])
     error_message = "Landing zone keys must be 3-63 lowercase letters, digits and single hyphens — they name the state container."

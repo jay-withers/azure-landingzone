@@ -1,8 +1,4 @@
-# Subscription-scoped, not management-group-scoped. With a single subscription a
-# management group hierarchy adds a layer of indirection over exactly one child and
-# buys nothing, so it is deliberately absent.
-#
-# Built-in policy definitions and compliance evaluation are free.
+# Subscription-scoped: a management group over exactly one child buys nothing.
 
 resource "azurerm_subscription_policy_assignment" "allowed_locations" {
   name                 = "allowed-locations-${var.environment}"
@@ -33,9 +29,7 @@ resource "azurerm_monitor_diagnostic_setting" "activity_log" {
   target_resource_id         = data.azurerm_subscription.current.id
   log_analytics_workspace_id = data.azurerm_log_analytics_workspace.management.id
 
-  # Kept narrow on purpose: every category here is billed per GB into the
-  # workspace, and the workspace has a daily cap that activity logs would
-  # otherwise compete for with the things you actually want.
+  # Narrow on purpose: every category is billed per GB against the daily cap.
   enabled_log {
     category = "Administrative"
   }
@@ -49,10 +43,7 @@ resource "azurerm_monitor_diagnostic_setting" "activity_log" {
   }
 }
 
-# The backstop for a fixed monthly credit: alerts at 50%, 80% and 100% of actual
-# spend, plus 100% of forecast, so an overrun is heard about while there is still
-# a month left to act rather than when the credit is gone. A budget only
-# notifies — it does not cap anything.
+# A budget only notifies; it caps nothing.
 resource "azurerm_consumption_budget_subscription" "this" {
   count = length(var.budget_alert_emails) > 0 ? 1 : 0
 
@@ -86,10 +77,8 @@ resource "azurerm_consumption_budget_subscription" "this" {
   }
 }
 
-# Cost Management's anomaly detection over the whole subscription: it learns the
-# daily spend pattern and emails on a day well outside it. The budget above only
-# sees the monthly total, so a session resource left running shows up there days
-# late; this sees the first day's step. Free, and same recipients as the budget.
+# The budget only sees the monthly total, so a session resource left running
+# shows there days late; this sees the first day's step.
 resource "azurerm_cost_anomaly_alert" "this" {
   count = length(var.budget_alert_emails) > 0 ? 1 : 0
 

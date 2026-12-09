@@ -1,7 +1,6 @@
 locals {
-  # environment is not decoration: governance assigns the built-in "Require a tag on
-  # resource groups" policy with effect Deny, keyed on `environment`. Drop this key
-  # and every landing zone's resource group is refused at creation.
+  # governance's require-tag policy is a Deny: drop this and every landing
+  # zone's resource group is refused.
   tags = merge({
     environment = var.environment
     component   = "landingzones"
@@ -10,14 +9,8 @@ locals {
 
   hub_dns_zones = { for z in data.azurerm_resources.hub_dns_zones.resources : z.name => z.id }
 
-  # Federated credential names must be unique per identity and cannot contain the
-  # ":" and "/" that appear in a subject, so the map key supplies the name and the
-  # value supplies the subject.
-  #
-  # Defaults cover a plan-on-PR / apply-on-merge pipeline. Note the pull_request
-  # subject carries no branch: it matches a PR from any branch in that repo, which
-  # is the point — but it means anyone who can open a PR can run a plan as this
-  # identity. Plan needs only read access; keep apply on the main credential.
+  # The pull_request subject matches a PR from any branch, so anyone who can
+  # open a PR can plan as this identity. Keep apply on the main credential.
   federated_credentials = merge([
     for key, lz in var.landing_zones : {
       for name, subject in coalesce(lz.federated_subjects, {

@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Enforces that `locals`, `variable`, and `output` blocks live in a file whose
-# name starts with the matching keyword — locals.tf, variables.tf, outputs.tf,
-# or a topic-scoped variant of any of them (e.g. outputs.network.tf,
-# locals.network.tf). TFLint's terraform_standard_module_structure rule covers
-# variables.tf/outputs.tf but hardcodes those exact filenames (no topic-scoped
-# variants, no locals support), so this replaces it entirely.
+# Like tflint's terraform_standard_module_structure, but allows topic-scoped
+# files (outputs.network.tf) and covers locals too.
 set -euo pipefail
 
 violations=0

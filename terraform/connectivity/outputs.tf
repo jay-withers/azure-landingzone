@@ -1,7 +1,3 @@
-# Spokes are expected to find these by name with data sources rather than by
-# reading this component's state — see the naming contract in the repo README.
-# These outputs exist for humans and for `terraform output` after an apply.
-
 output "resource_group_name" {
   description = "Resource group holding the hub."
   value       = module.resource_group.name

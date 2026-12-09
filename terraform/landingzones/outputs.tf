@@ -12,8 +12,6 @@ output "landing_zones" {
   }
 }
 
-# The three values a workload repo's GitHub Actions workflow needs. Tenant and
-# subscription are the same for every landing zone; only the client ID differs.
 output "github_secrets" {
   description = "Repository variables to set on each workload repo. None of these are secret — a client ID is useless without a federated credential matching the caller."
 
@@ -37,9 +35,8 @@ output "hub_dns_zones_granted" {
   }
 }
 
-# What a workload repo's backend.tf needs. No resource_group_name: with Entra auth
-# the backend talks to the blob endpoint directly, and the identity has no rights
-# on the state account's resource group to look anything up with anyway.
+# No resource_group_name: with Entra auth the backend talks to the blob
+# endpoint directly.
 output "backend_config" {
   description = "Per workload repo, the azurerm backend block to commit. The pipeline must also set ARM_USE_AZUREAD=true — shared keys are disabled on the account."
 

@@ -1,37 +1,9 @@
-# Resource-level diagnostic settings at scale, via DeployIfNotExists policy. A
-# diagnostic setting is a child extension resource — there is nothing on the
-# parent resource to Deny at create time — so DINE is the only effect that can
-# reach in after the fact and create one. That drags in what DINE always needs:
-# a managed identity on the assignment, rights for that identity on the
-# destination workspace, and a remediation task for resources that already
-# exist (DINE only fires on create/update, not retroactively).
+# DeployIfNotExists is the only effect that can add a diagnostic setting after
+# the fact. AKS isn't covered by the allLogs initiative and sets its own.
 #
-# One assignment: the built-in "allLogs" category-group initiative, covering
-# ~120 resource types generically — one initiative instead of one
-# hand-maintained policy per service, and it picks up new categories as Azure
-# adds them.
-#
-# AKS is deliberately not covered here, in either sense: it is not one of the
-# ~120 types this initiative supports (its diagnostic categories predate the
-# category-group mechanism), and even if it were, it lives in its own repo
-# (terraform-root-aks) with its own vended identity — the same reason that repo
-# runs its own free Developer bastion instead of governance providing one. It
-# sets its own azurerm_monitor_diagnostic_setting directly, with kube-audit off
-# (every API server request including reads — the one AKS category that can
-# realistically outrun the $150 credit) and kube-audit-admin on (writes only,
-# the standard lower-volume substitute). What that repo needs from here is one
-# targeted grant, not a policy assignment: see landingzones' log_analytics_contributor
-# flag.
-#
-# The role assignment below is subscription-scoped, unlike landingzones'
-# per-resource workload grants. That's not a "stay targeted" violation: Log
-# Analytics Contributor's Microsoft.Insights/diagnosticSettings/* action is
-# evaluated at the scope of the *target* resource getting the setting, not the
-# workspace it points to — and the target is "any resource in the
-# subscription", by design, since that's what a subscription-wide DINE
-# remediates. Scoping the assignment to the workspace's resource group would
-# only let the identity write diagnostic settings on things inside that RG and
-# silently do nothing everywhere else.
+# Subscription-scoped on purpose: the diagnosticSettings action is checked on
+# the target resource, not the workspace, so a narrower scope silently does
+# nothing elsewhere.
 
 resource "azurerm_subscription_policy_assignment" "diag_all_logs" {
   name                 = "diag-alllogs-${var.environment}"

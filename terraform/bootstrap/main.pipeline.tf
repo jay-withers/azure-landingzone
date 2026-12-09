@@ -1,21 +1,6 @@
-# This repo's own CI apply identity: what cd-terraform and the nightly drift
-# check log in as for management, governance, connectivity and landingzones.
-#
-# Created here, in bootstrap, because bootstrap is the one component never
-# applied from CI (its state is local, by decision). So no pipeline apply can
-# delete, re-federate or lose the identity it runs as. Changing it means
-# `make apply C=bootstrap`, by hand.
-#
-# Contributor plus User Access Administrator on the subscription, effectively
-# Owner: governance writes policy and role assignments at subscription scope,
-# and landingzones grants RBAC Administrator and custom roles to vended
-# identities. Like github-repos' apply identity (governance's
-# main.github-repos.tf) this is the exception to "keep grants targeted", not a
-# model for others.
-#
-# What keeps it to merged code: the federated credential trusts only the
-# `apply` GitHub environment, which github-repos restricts to main. Pull
-# requests get no credentialled plan.
+# In bootstrap, which CI never applies, so no pipeline apply can change the
+# identity it runs as. Effectively Owner, since governance and landingzones
+# assign roles; its credential trusts only the main-only `apply` environment.
 resource "azurerm_user_assigned_identity" "pipeline" {
   name                = "uai-azure-landingzone-apply-${var.environment}"
   location            = var.location
@@ -41,9 +26,7 @@ resource "azurerm_role_assignment" "pipeline" {
   principal_type       = "ServicePrincipal"
 }
 
-# Neither role grants blob data access, and shared keys are off. The platform
-# container only: landingzones creates workload containers through ARM, so it
-# needs nothing on the landingzones account.
+# Neither role grants blob data access. Platform container only.
 resource "azurerm_role_assignment" "pipeline_state" {
   scope                = azurerm_storage_container.tfstate.id
   role_definition_name = "Storage Blob Data Contributor"

@@ -1,26 +1,13 @@
-# Native azurerm rather than AVM here: the policy is deliberately decoupled from
-# the firewall's lifecycle and the count-toggle below reads more plainly on the
-# bare resources than through a module.
-#
-# COST. The firewall is the most expensive thing in this repo by an order of
-# magnitude — Basic ~$0.40/hr, Standard ~$1.25/hr, before data processing. On a
-# $150/month credit it cannot stand permanently: Basic alone would consume the
-# whole allowance in about 16 days. Treat it as a per-session resource. A
-# three-hour session on Standard is a few dollars.
+# COST. The most expensive thing here: Basic ~$0.40/hr, Standard ~$1.25/hr.
+# Basic alone would use the monthly credit in about 16 days, so it's a
+# per-session resource:
 #
 #   make apply C=connectivity TFARGS='-var firewall_enabled=true'
 #   make apply C=connectivity          # back off, policy retained
 #
-# The policy and its rule collections are NOT counted. Azure bills firewall
-# policies only when they are shared across multiple firewalls, so a single-firewall
-# policy is free to leave standing — which is the point: rules survive the
-# firewall being destroyed, and flipping it back on restores this exact config
-# without a rewrite.
+# The policy isn't counted: a single-firewall policy is free, so the rules
+# survive the firewall being destroyed.
 resource "azurerm_firewall_policy" "this" {
-  # IDPS is a Premium-only feature, so this check cannot be satisfied at Basic or
-  # Standard. Premium is ~$1.75/hr — roughly $1,280/month against a $150 credit —
-  # so the tier is the constraint, not the policy setting. Revisit if the tier
-  # ever moves to Premium.
   #checkov:skip=CKV_AZURE_220:Requires firewall_sku_tier = Premium, which the monthly credit cannot fund.
   name                = "afwp-${var.workload}-${var.environment}"
   location            = var.location
@@ -51,8 +38,7 @@ resource "azurerm_firewall_policy_rule_collection_group" "egress" {
     }
   }
 
-  # AKS needs these regardless of what the workload itself talks to. Without them
-  # nodes fail to register and images never pull.
+  # Without these nodes fail to register and images never pull.
   network_rule_collection {
     name     = "aks-required"
     priority = 400
@@ -87,8 +73,7 @@ resource "azurerm_public_ip" "firewall" {
   tags                = local.tags
 }
 
-# Basic mandates a second, management-only NIC and public IP. Standard and
-# Premium do not — this is the hidden cost of the cheaper tier.
+# Basic mandates a second, management-only NIC and public IP: its hidden cost.
 resource "azurerm_public_ip" "firewall_management" {
   count = var.firewall_enabled && local.firewall_management_required ? 1 : 0
 
@@ -128,10 +113,8 @@ resource "azurerm_firewall" "this" {
   }
 }
 
-# The route that makes the firewall the egress path, and the reason the toggle
-# needs care: with the firewall gone this route's next hop does not exist and all
-# spoke egress black-holes. Tying it to the same variable means "firewall off"
-# falls back to Azure's default outbound rather than breaking the spokes.
+# Same toggle as the firewall, or with it gone this next hop doesn't exist
+# and all spoke egress black-holes.
 resource "azurerm_route" "spoke_default_via_firewall" {
   count = var.firewall_enabled ? 1 : 0
 

@@ -1,30 +1,12 @@
 name: cd-terraform
 
-# Plans every component except bootstrap on each merge to main that touches
-# Terraform, through the shared terraform-deploy.yml, and applies only when run
-# by hand (Actions -> Run workflow), like every other Terraform repo. A plan
-# with changes opens a `terraform-pending` issue per component; the manual run
-# applies exactly the plans it prints and closes them.
+# Applies only on a manual run; a merge just plans and opens a
+# `terraform-pending` issue per component. bootstrap is never here: its state
+# is local and it's applied by hand.
 #
-# Runs in the `apply` GitHub environment, which only main can deploy to. It
-# holds AZURE_CLIENT_ID for uai-azure-landingzone-apply-dev (Contributor + User
-# Access Administrator on the subscription), which bootstrap creates and
-# grants. bootstrap itself is never here: its state is local, and it is
-# applied by hand (`make apply C=bootstrap`). `environment: dev` names the
-# issues; environment-files is off because each component's backend block and
-# terraform.tfvars are complete on their own.
-#
-# One job per component, chained in apply order. On a push every component
-# plans whatever happened before it. On a manual run each applies only after
-# the one before succeeded, because governance reads management's workspace and
-# landingzones connectivity's hub.
-#
-# The firewall: `make apply C=connectivity TFARGS='-var firewall_enabled=true'`
-# locally switches it on for a session. Until it is off again the nightly drift
-# check reports connectivity as drifted, and the next manual run here turns it
-# off.
-#
-# No `secrets: inherit`: no component reads a secret.
+# Chained in apply order, since governance reads management's workspace and
+# landingzones connectivity's hub. A firewall switched on locally shows as
+# drift, and the next manual run here turns it off.
 on:
   push:
     branches: [main]
@@ -33,7 +15,6 @@ on:
       - "!terraform/bootstrap/**"
       - "mise.toml"
       - ".github/workflows/cd-terraform.yml"
-  # The manual apply: also re-runs a failed apply, or corrects drift.
   workflow_dispatch:
 
 permissions:

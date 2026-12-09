@@ -1,9 +1,5 @@
 locals {
-  # management's resource names, rebuilt from its workload rather than read
-  # from its state (the naming contract in the repo README). They are the same
-  # formulas as management/locals.naming.tf, which in turn are the archived
-  # Azure/naming/azurerm module's (0.4.4, no prefix): change one and change the
-  # other.
+  # Same formulas as management/locals.naming.tf: change one and change the other.
   management_name_suffix = "${var.management_workload}-${var.environment}"
 
   management_names = {

@@ -1,17 +1,6 @@
-# Apply order, and nothing enforces it. bootstrap first: it holds everyone else's
-# state, and keeps its own locally. management next because it has no other
-# dependencies and governance reads its Log Analytics workspace. governance before
-# connectivity so the policy guardrails exist before the infrastructure that has to
-# comply with them — which is also why every component tags resource groups with
-# `environment`: governance's require-tag policy is a Deny. landingzones last, as it
-# reads connectivity's hub VNet and DNS zones.
+# Apply order; nothing enforces it.
 COMPONENTS := bootstrap management governance connectivity landingzones
 
-# Component selector. Every terraform target needs it (test excepted, see below):
-#
-#   make plan C=connectivity
-#   make apply C=connectivity TFARGS='-var firewall_enabled=true'
-#
 C      ?=
 TF_DIR := terraform
 DIR    := $(TF_DIR)/$(C)
@@ -37,10 +26,8 @@ lint: ## Run all pre-commit hooks against every file
 fmt: ## terraform fmt -recursive across every component
 	terraform fmt -recursive $(TF_DIR)/
 
-# Guard rather than defaulting to a component: applying the wrong one by accident
-# is worse than being told to name it. Checked against COMPONENTS rather than just
-# testing the directory exists, so terraform/modules/ (shared local modules, not a
-# root config) can't be planned or applied.
+# Checked against COMPONENTS, not the directory, so terraform/modules/ can't be
+# planned or applied.
 check-component:
 	@test -n "$(C)" || { echo "set C=<component>, one of: $(COMPONENTS)"; exit 1; }
 	@echo "$(COMPONENTS)" | tr ' ' '\n' | grep -qx "$(C)" \
@@ -61,11 +48,6 @@ apply: init ## terraform apply (pass extra flags with TFARGS=...)
 destroy: init ## terraform destroy
 	terraform -chdir=$(DIR) destroy $(TFARGS)
 
-# Unlike the other terraform targets, C= is optional here and init skips the
-# backend: terraform test runs against mocked providers, so it needs neither
-# Azure credentials nor state. With no C it covers every component, which is what
-# lets factory's verify.sh (a bare `make test`) pass. A component with no
-# tests/*.tftest.hcl is reported and skipped, not failed.
 test: ## terraform test, mocked providers, no Azure auth (C=<component> for one; default every component)
 	@$(if $(C),$(MAKE) --no-print-directory check-component C=$(C) &&) \
 	for c in $(or $(C),$(COMPONENTS)); do \
