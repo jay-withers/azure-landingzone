@@ -1,8 +1,4 @@
-# Firewall metric alerts, gated on the same toggle as the firewall itself —
-# unlike a policy-deployed alert (DeployIfNotExists never cleans up after itself),
-# a plain count-gated resource is destroyed along with the firewall on
-# firewall_enabled=false, so there is no orphaned-alert cost to worry about here.
-# Thresholds and signals are AMBA's own recommendations for Azure Firewall.
+# Gated on the firewall toggle, so they go with it. Thresholds are AMBA's.
 
 resource "azurerm_monitor_metric_alert" "firewall_health" {
   count = var.firewall_enabled ? 1 : 0

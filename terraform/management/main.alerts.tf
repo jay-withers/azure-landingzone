@@ -1,9 +1,5 @@
-# The shared notification channel for every alert this repo creates — not just
-# management's own. It lives here rather than in governance because apply order
-# is management -> governance -> connectivity, and management is first precisely
-# because it has no dependencies (see CLAUDE.md). governance and connectivity look
-# this up by name, rebuilt from management's workload, the same way governance
-# already looks up the workspace in data.tf — no new cross-component mechanism.
+# Every alert in this repo uses this group. It's here because management applies
+# first.
 resource "azurerm_monitor_action_group" "this" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
@@ -22,11 +18,8 @@ resource "azurerm_monitor_action_group" "this" {
   }
 }
 
-# The daily cap being hit is not exposed as a resource metric — Azure records it as
-# an Operation event in the workspace's own _LogOperation table (Category
-# "Ingestion", Detail containing "Data collection"), so a log query alert is the
-# only way to catch it. This is the single highest-value alert in the set: see the
-# COST note on the workspace resource in main.tf for why.
+# The daily cap isn't a metric, only a _LogOperation event, so a log query alert
+# is the only way to catch it.
 # https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap
 resource "azurerm_monitor_scheduled_query_rules_alert_v2" "law_daily_cap" {
   count = length(var.alert_emails) > 0 ? 1 : 0

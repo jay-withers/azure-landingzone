@@ -1,15 +1,9 @@
-# Hosted in the hub because zone lifecycle outlives the workloads that resolve
-# against them: binning a spoke must not take the zone with it. ~$0.50/zone/month
-# plus query charges, so keeping them standing is negligible.
-#
-# The hub link is registration-disabled — nothing in the hub should auto-register
-# an A record. Spokes create their own links, so a spoke teardown removes only its
-# own link.
+# In the hub so tearing down a spoke never takes a zone with it. ~$0.50/zone
+# a month. Spokes create their own links.
 module "private_dns_zones" {
   source = "git::https://github.com/Azure/terraform-azurerm-avm-res-network-privatednszone.git?ref=97ed94c12535fac61c3bad293754ba408b8a8d56" # v0.6.0
 
-  # Off: each apply stamps its time into the telemetry deployment, so every
-  # plan (and the nightly drift check) would show a change forever.
+  # Off: each apply stamps its time into the telemetry deployment, a permanent diff.
   enable_telemetry = false
 
   for_each = toset(var.private_dns_zones)

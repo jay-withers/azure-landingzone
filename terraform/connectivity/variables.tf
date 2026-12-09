@@ -50,8 +50,7 @@ variable "private_dns_zones" {
   ]
 }
 
-# --- Cost toggles -------------------------------------------------------------
-# Everything below is off or minimal by default. See README for what each costs.
+# Cost toggles: off or minimal by default. See README for what each costs.
 
 variable "firewall_enabled" {
   type        = bool
@@ -76,7 +75,5 @@ variable "firewall_allowed_fqdns" {
   default     = ["*.ubuntu.com", "*.docker.io", "*.ghcr.io", "*.azurecr.io"]
 }
 
-# No bastion here, deliberately. The free Developer SKU cannot reach peered
-# VNets, so a hub bastion would have to be Basic at ~$140/month — near enough the
-# whole credit. Each spoke runs its own free Developer bastion next to its VM
-# instead. See components/workloads/README.md.
+# No hub bastion: the free Developer SKU can't reach peered VNets and Basic is
+# ~$140/month, so each spoke runs its own free one.

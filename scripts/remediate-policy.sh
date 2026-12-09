@@ -1,31 +1,7 @@
 #!/usr/bin/env bash
-# On-demand remediation for a DeployIfNotExists policy assignment.
-#
-# The azurerm_subscription_policy_remediation resource in Terraform is a
-# one-shot snapshot: it sweeps whatever the policy engine has already marked
-# non-compliant *at the moment terraform apply runs*, and does nothing on
-# later applies, because nothing about its own config ever changes to trigger
-# one. A freshly created assignment usually has not finished its initial
-# compliance evaluation yet (up to ~30 minutes), so that first remediation
-# typically finds and fixes zero resources — a "Succeeded" remediation task
-# with a resource count of 0 is not a failure, just a race with the evaluator.
-#
-# This script is the manual top-up: force an immediate compliance scan, then
-# create a fresh remediation task and wait for it to finish. Safe to re-run
-# any time — a new resource showed up non-compliant, or you just want to
-# re-sweep.
-#
-# An assignment of a policy *set* definition (an initiative, like the
-# allLogs category-group initiative governance uses) cannot be remediated in
-# one call — the API rejects a remediation with no --definition-reference-id,
-# because an initiative bundles one constituent policy per resource type and
-# remediation always targets exactly one of them. So for a set assignment this
-# discovers which constituent reference IDs currently have non-compliant
-# resources and creates one remediation task per reference ID found, rather
-# than looping over all ~140 the initiative may contain.
-#
-# Requires: az CLI, logged in, and ARM_SUBSCRIPTION_ID exported (matching
-# every other command in this repo).
+# Terraform's remediation resource only sweeps once, usually before the first
+# compliance evaluation has finished, so this scans and remediates on demand.
+# An initiative needs one task per non-compliant reference ID.
 #
 # Usage:
 #   ./scripts/remediate-policy.sh diag-alllogs-dev
@@ -77,22 +53,15 @@ create_and_wait() {
 echo "==> Triggering a compliance scan (not waiting — see below)..."
 az policy state trigger-scan --subscription "$ARM_SUBSCRIPTION_ID" --no-wait
 
-# Not --no-wait for speed alone: killing this script's local CLI call does not
-# cancel the scan running server-side in Azure. A blocking trigger-scan run
-# again shortly after (e.g. this script re-run after an earlier timeout) waits
-# on that still-in-flight scan rather than starting a fresh one, and that wait
-# can run well past what a fresh scan on this subscription normally takes.
-# Remediation reads whatever compliance snapshot already exists at the moment
-# it runs regardless, so there is nothing to gain from blocking here — if the
-# snapshot is stale, re-run this script once the scan has had time to land.
+# --no-wait: a killed blocking scan keeps running server-side, and the next
+# blocking call waits on it. Re-run once the scan has landed if needed.
 
 policy_definition_id=$(az policy assignment show --name "$policy_assignment_name" --subscription "$ARM_SUBSCRIPTION_ID" --query policyDefinitionId --output tsv)
 
 if [[ "$policy_definition_id" == *"/policySetDefinitions/"* ]]; then
   echo "==> Assignment targets a policy set definition — finding non-compliant reference IDs..."
 
-  # Read loop rather than mapfile/readarray: matches tflint-per-component.sh's
-  # own reasoning — mapfile is bash 4+, and macOS ships bash 3.2 at /bin/bash.
+  # Not mapfile: macOS ships bash 3.2.
   refs=()
   while IFS= read -r ref; do
     [[ -n "$ref" ]] && refs+=("$ref")

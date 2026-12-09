@@ -1,8 +1,7 @@
 module "resource_group" {
   source = "git::https://github.com/Azure/terraform-azurerm-avm-res-resources-resourcegroup.git?ref=4c7e926d9aa11000d7c31a6b4c26100371b2ac62" # v0.5.0
 
-  # Off: each apply stamps its time into the telemetry deployment, so every
-  # plan (and the nightly drift check) would show a change forever.
+  # Off: each apply stamps its time into the telemetry deployment, a permanent diff.
   enable_telemetry = false
 
   name     = local.names.resource_group
@@ -10,14 +9,9 @@ module "resource_group" {
   tags     = local.tags
 }
 
-# COST. This is the component most likely to quietly eat the monthly credit.
-# Ingestion is billed per GB with no ceiling by default, and AKS control-plane and
-# container logs will happily produce several GB a day once a cluster is attached.
-#
-# daily_quota_gb is therefore set, not left null. When the cap is hit ingestion
-# stops until the next UTC day and data for the remainder of the day is lost —
-# which is the correct trade in a lab and is not in production. Raise it
-# deliberately rather than removing it.
+# COST. Ingestion is billed per GB with no ceiling by default, and AKS logs can
+# produce several GB a day. When the cap is hit, ingestion stops until the next
+# UTC day. Raise it deliberately; never remove it.
 resource "azurerm_log_analytics_workspace" "this" {
   name                = local.names.log_analytics_workspace
   location            = var.location

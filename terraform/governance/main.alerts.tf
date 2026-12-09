@@ -1,9 +1,3 @@
-# Subscription-wide activity log alerts, routed to management's shared action
-# group rather than one created here — see the comment on that resource in
-# management/main.alerts.tf for why the action group lives there. Global rather
-# than region-specific: activity log alerts are region-agnostic subscription
-# resources, conventionally deployed to "global".
-
 resource "azurerm_monitor_activity_log_alert" "service_health" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
@@ -26,13 +20,8 @@ resource "azurerm_monitor_activity_log_alert" "service_health" {
   }
 }
 
-# A broad net, not a precise "policy denial" alert: the activity log's own
-# "Policy" category covers changes to policy objects themselves (assignments,
-# definitions, compliance state) — not the resource operation a Deny effect
-# actually blocks. That blocked operation surfaces here instead, under
-# Administrative with an Error level, alongside any other failed administrative
-# operation in the subscription. In this repo the common cause is the
-# require_env_tag or allowed_locations assignment above blocking a create.
+# A Deny blocks the resource operation, which surfaces under Administrative
+# with an Error level, not under the "Policy" category.
 resource "azurerm_monitor_activity_log_alert" "admin_failures" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
@@ -52,14 +41,8 @@ resource "azurerm_monitor_activity_log_alert" "admin_failures" {
   }
 }
 
-# Privilege and guardrail changes. One alert per operation, because an activity
-# log alert matches a single operation_name. Successful operations are what
-# matter here, so no level filter: a failure already reaches admin_failures.
-#
-# No caller filter either. The pipelines write role assignments too (github-repos
-# vending a new repo, an app granting its identity on its own vault), but rarely,
-# and an email per change is the point: it is the only record that reaches you
-# without going to look. Activity log alerts are free.
+# One alert per operation, since an activity log alert matches one
+# operation_name. No caller filter: an email per change is the point.
 resource "azurerm_monitor_activity_log_alert" "privilege_change" {
   for_each = length(var.alert_emails) > 0 ? local.privilege_change_operations : {}
 

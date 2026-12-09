@@ -1,10 +1,7 @@
-# principal_type is set on every assignment below. Without it azurerm looks the
-# principal up in Entra, which fails intermittently on a just-created identity that
-# has not finished replicating.
+# principal_type is set on every assignment: looking a just-created identity up
+# in Entra fails intermittently.
 
-# The boundary. Contributor on the landing zone's own resource group and nothing
-# wider — it cannot touch another landing zone, and it cannot grant roles, so it
-# cannot widen its own access.
+# The boundary: Contributor can't grant roles, so it can't widen its own access.
 resource "azurerm_role_assignment" "contributor" {
   for_each = var.landing_zones
 
@@ -14,11 +11,8 @@ resource "azurerm_role_assignment" "contributor" {
   principal_type       = "ServicePrincipal"
 }
 
-# Deliberately opt-in. This is the one grant that lets a landing zone hand out
-# access, so it is the one worth thinking about — but scoped to its own resource
-# group it can only grant within its own boundary. Role Based Access Control
-# Administrator rather than User Access Administrator: the former cannot assign
-# Owner or UAA itself, so the boundary cannot be escaped.
+# Opt-in. RBAC Administrator, not User Access Administrator: it can't assign
+# Owner or UAA, so the boundary can't be escaped.
 resource "azurerm_role_assignment" "rbac_administrator" {
   for_each = local.rbac_admin_grants
 
@@ -28,16 +22,10 @@ resource "azurerm_role_assignment" "rbac_administrator" {
   principal_type       = "ServicePrincipal"
 }
 
-# --- Cross-boundary grants on the hub ----------------------------------------
-# RG-scoped Contributor stops at the landing zone, so anything reaching into the
-# hub needs an explicit grant. Vending these deliberately, per resource, is the
-# whole point — granting Contributor at subscription scope to avoid the bookkeeping
-# would throw the boundary away entirely.
+# Cross-boundary grants on the hub, vended per resource.
 
-# Network Contributor on the hub VNet would work and is what most ALZ
-# implementations use, but it is far more than peering needs — it also permits
-# editing subnets and NSGs. These five actions are the whole of what establishing a
-# peering from the spoke side requires.
+# Not Network Contributor, which also allows editing subnets and NSGs: these
+# five actions are all a spoke-side peering needs.
 resource "azurerm_role_definition" "vnet_peering" {
   name        = "Virtual Network Peering (${var.hub_workload}-${var.environment})"
   scope       = data.azurerm_subscription.current.id
@@ -57,8 +45,7 @@ resource "azurerm_role_definition" "vnet_peering" {
   assignable_scopes = [data.azurerm_virtual_network.hub.id]
 }
 
-# Peering is a write on both VNets. Without this the spoke creates its own half and
-# the peering sits in Initiated/Disconnected rather than Connected.
+# Without this the peering stays Initiated rather than Connected.
 resource "azurerm_role_assignment" "hub_peering" {
   for_each = local.peering_grants
 
@@ -68,10 +55,7 @@ resource "azurerm_role_assignment" "hub_peering" {
   principal_type     = "ServicePrincipal"
 }
 
-# Scoped to each individual zone, not the hub resource group, so a landing zone can
-# link to the zones it was granted and no others. The built-in role covers creating
-# and deleting virtual network links, which is all a spoke does here — the zones
-# themselves stay owned by connectivity.
+# Per zone, so a landing zone can link only to the zones it was granted.
 resource "azurerm_role_assignment" "dns_zone_contributor" {
   for_each = local.dns_zone_grants
 
@@ -81,11 +65,8 @@ resource "azurerm_role_assignment" "dns_zone_contributor" {
   principal_type       = "ServicePrincipal"
 }
 
-# Scoped to the workspace itself, not the management resource group — the
-# workload only needs to reference it as a diagnostic setting destination, not
-# manage anything else management owns. Pointing a diagnostic setting at a
-# workspace requires workspaces/read and workspaces/sharedKeys/action there;
-# Log Analytics Contributor is the narrowest built-in role that includes both.
+# Log Analytics Contributor is the narrowest built-in role with workspaces/read
+# and sharedKeys/action, which a diagnostic setting destination needs.
 resource "azurerm_role_assignment" "log_analytics_contributor" {
   for_each = local.log_analytics_contributor_grants
 

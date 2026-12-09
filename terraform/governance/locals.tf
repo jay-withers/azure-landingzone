@@ -12,13 +12,8 @@ locals {
     lock-delete             = "Microsoft.Authorization/locks/delete"
   }
 
-  # Built-in definitions guarding settings every repo already gets right, so a
-  # new one can't quietly regress them. IDs from Azure/azure-policy's
-  # built-in-policies/policyDefinitions. Each accepts Audit, Deny or Disabled.
-  #
-  # Only secure transfer denies: no storage account in any repo turns HTTPS-only
-  # off, and there is no case for one. The rest audit first; move one to Deny
-  # once its compliance report is clean.
+  # Only secure transfer denies; the rest audit first. Move one to Deny once
+  # its compliance report is clean.
   baseline_policies = {
     storage-secure-transfer = {
       display_name = "Secure transfer to storage accounts should be enabled"
