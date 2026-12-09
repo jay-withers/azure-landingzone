@@ -6,9 +6,7 @@
 # an A record. Spokes create their own links, so a spoke teardown removes only its
 # own link.
 module "private_dns_zones" {
-  #checkov:skip=CKV_TF_1:Registry-sourced AVM module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/avm-res-network-privatednszone/azurerm"
-  version = "~> 0.6.0"
+  source = "git::https://github.com/Azure/terraform-azurerm-avm-res-network-privatednszone.git?ref=97ed94c12535fac61c3bad293754ba408b8a8d56" # v0.6.0
 
   # Off: each apply stamps its time into the telemetry deployment, so every
   # plan (and the nightly drift check) would show a change forever.

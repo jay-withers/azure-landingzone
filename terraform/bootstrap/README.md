@@ -40,7 +40,7 @@ the other components must be in `state_stores.platform.blob_contributors`. See t
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | Azure/avm-res-resources-resourcegroup/azurerm | ~> 0.5.0 |
+| <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | git::https://github.com/Azure/terraform-azurerm-avm-res-resources-resourcegroup.git | 4c7e926d9aa11000d7c31a6b4c26100371b2ac62 |
 
 ## Resources
 

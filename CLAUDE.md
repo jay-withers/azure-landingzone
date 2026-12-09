@@ -164,8 +164,8 @@ need no credentials.
 
 ## Module choices
 
-AVM modules from the Terraform Registry for VNet, NSG, private DNS zone, resource
-group; names written out in each root's `locals.naming.tf` (the archived
+AVM modules for VNet, NSG, private DNS zone, resource group, as git sources
+pinned by commit SHA; names written out in each root's `locals.naming.tf` (the archived
 `Azure/naming` module's 0.4.4 formula, so no registry module builds them). Native `azurerm` resources for the firewall, its
 policy and public IPs — the `count` toggles and the policy/firewall lifecycle split
 read more plainly on bare resources. Keep that split.
@@ -178,10 +178,12 @@ not `resource_group_name`, each `virtual_network_links` entry needs an explicit
 telemetry is an ARM deployment that records each apply's time, so with it on every
 plan shows a change and the nightly drift check never comes back clean.
 
-**Pin registry modules to a minor version** (`~> 0.6.0`, not `~> 0.6`). They are
-all 0.x, where a minor release may break: `~> 0.5` let CI pick up privatednszone
-0.6.0, which failed every connectivity plan, and moved the other modules' telemetry
-under every component. Renovate proposes the next minor as a PR to review instead.
+**Pin modules by commit SHA** with the tag as a comment:
+`source = "git::https://github.com/Azure/<repo>.git?ref=<sha>" # v0.6.0`.
+Renovate's regex manager moves both together, one PR per module, never
+auto-merged; without the comment it can't. They are all 0.x, where a minor may
+break (privatednszone 0.6.0 once failed every connectivity plan). Each AVM
+module still pulls `Azure/avm-utl-interfaces` from the registry itself.
 
 ## Commands
 
@@ -240,10 +242,8 @@ topic-scoped names. Put new blocks in the right file from the start.
 
 ## Checkov skips
 
-Every skip carries a justification. Two patterns recur:
+Every skip carries a justification. Never skip `CKV_TF_1`: modules are pinned by commit SHA. One pattern recurs:
 
-- `CKV_TF_1` on registry-sourced modules — commit-hash pinning does not apply to
-  Terraform Registry sources, which are pinned by version constraint instead.
 - `CKV_AZURE_220` (firewall IDPS) — Premium-only, and Premium is ~$1,280/month
   against a $150 credit. The tier is the constraint, not the setting.
 

@@ -8,9 +8,7 @@
 # looks the group up and deploys into it, because the group is the thing being
 # vended and its identity has no rights to create resource groups.
 module "resource_group" {
-  #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/avm-res-resources-resourcegroup/azurerm"
-  version = "~> 0.5.0"
+  source = "git::https://github.com/Azure/terraform-azurerm-avm-res-resources-resourcegroup.git?ref=4c7e926d9aa11000d7c31a6b4c26100371b2ac62" # v0.5.0
 
   # Off: each apply stamps its time into the telemetry deployment, so every
   # plan (and the nightly drift check) would show a change forever.
