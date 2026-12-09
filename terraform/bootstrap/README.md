@@ -28,6 +28,7 @@ the other components must be in `state_stores.platform.blob_contributors`. See t
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 4.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.3.2 |
 
 ## Providers
 
@@ -39,7 +40,6 @@ the other components must be in `state_stores.platform.blob_contributors`. See t
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_naming"></a> [naming](#module\_naming) | Azure/naming/azurerm | ~> 0.4.4 |
 | <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | Azure/avm-res-resources-resourcegroup/azurerm | ~> 0.5.0 |
 
 ## Resources

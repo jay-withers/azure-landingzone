@@ -16,6 +16,7 @@ group is created while `alert_emails` is empty.
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 4.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.3.2 |
 
 ## Providers
 
@@ -27,7 +28,6 @@ group is created while `alert_emails` is empty.
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_naming"></a> [naming](#module\_naming) | Azure/naming/azurerm | ~> 0.4.4 |
 | <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | Azure/avm-res-resources-resourcegroup/azurerm | ~> 0.5.0 |
 
 ## Resources
@@ -54,7 +54,7 @@ group is created while `alert_emails` is empty.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_action_group_id"></a> [action\_group\_id](#output\_action\_group\_id) | Shared action group ID, or null when alert\_emails is empty. Other components look this up by name via the naming module rather than reading this output — see governance/data.tf's worked example for the workspace. |
+| <a name="output_action_group_id"></a> [action\_group\_id](#output\_action\_group\_id) | Shared action group ID, or null when alert\_emails is empty. Other components look this up by name, rebuilt from this component's workload, rather than reading this output — see governance/data.tf's worked example for the workspace. |
 | <a name="output_log_analytics_workspace_id"></a> [log\_analytics\_workspace\_id](#output\_log\_analytics\_workspace\_id) | Resource ID of the workspace. |
 | <a name="output_log_analytics_workspace_name"></a> [log\_analytics\_workspace\_name](#output\_log\_analytics\_workspace\_name) | Workspace name. Other components look the workspace up by this rather than reading it out of state. |
 | <a name="output_resource_group_name"></a> [resource\_group\_name](#output\_resource\_group\_name) | Resource group holding the management resources. |

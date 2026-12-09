@@ -1,21 +1,3 @@
-module "naming" {
-  #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/naming/azurerm"
-  version = "~> 0.4.4"
-
-  for_each = var.state_stores
-
-  suffix = [each.value.workload, var.environment]
-
-  # Storage account names are global, so the plain name could collide with
-  # someone else's. Seeding from the subscription ID rather than letting the
-  # module draw a random string keeps name_unique deterministic: losing this
-  # component's local state never produces a different account name, and the
-  # literal in every backend.tf stays valid. Consumers (landingzones) reproduce
-  # the name with the same seed.
-  unique-seed = data.azurerm_client_config.current.subscription_id
-}
-
 module "resource_group" {
   #checkov:skip=CKV_TF_1:Registry-sourced module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
   source  = "Azure/avm-res-resources-resourcegroup/azurerm"
@@ -27,7 +9,7 @@ module "resource_group" {
 
   for_each = var.state_stores
 
-  name     = module.naming[each.key].resource_group.name
+  name     = local.names[each.key].resource_group
   location = var.location
   tags     = local.tags
 }
@@ -54,7 +36,7 @@ resource "azurerm_storage_account" "this" {
   #checkov:skip=CKV_AZURE_33:Queue service is unused; the account holds blobs only.
   #checkov:skip=CKV2_AZURE_40:Shared key access is disabled (shared_access_key_enabled = false); the check does not read it.
   #checkov:skip=CKV2_AZURE_41:No SAS tokens are issued — shared keys are disabled, so account SAS cannot be signed.
-  name                     = module.naming[each.key].storage_account.name_unique
+  name                     = local.names[each.key].storage_account
   location                 = var.location
   resource_group_name      = module.resource_group[each.key].name
   account_tier             = "Standard"

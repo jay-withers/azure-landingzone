@@ -2,12 +2,12 @@
 # management's own. It lives here rather than in governance because apply order
 # is management -> governance -> connectivity, and management is first precisely
 # because it has no dependencies (see CLAUDE.md). governance and connectivity look
-# this up by name via the naming module, the same way governance already looks up
-# the workspace in data.tf — no new cross-component mechanism.
+# this up by name, rebuilt from management's workload, the same way governance
+# already looks up the workspace in data.tf — no new cross-component mechanism.
 resource "azurerm_monitor_action_group" "this" {
   count = length(var.alert_emails) > 0 ? 1 : 0
 
-  name                = module.naming.monitor_action_group.name
+  name                = local.names.monitor_action_group
   resource_group_name = module.resource_group.name
   short_name          = "alerts"
   tags                = local.tags
