@@ -3,9 +3,7 @@
 # Note it governs the subnet, not the endpoints in it: private endpoint traffic
 # bypasses NSG rules while privateEndpointNetworkPolicies stays disabled.
 module "nsg_privatelink" {
-  #checkov:skip=CKV_TF_1:Registry-sourced AVM module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
-  version = "~> 0.7.0"
+  source = "git::https://github.com/Azure/terraform-azurerm-avm-res-network-networksecuritygroup.git?ref=716c5c3f3cb6ee0867a94cce247e03587bb8120f" # v0.7.0
 
   # Off: each apply stamps its time into the telemetry deployment, so every
   # plan (and the nightly drift check) would show a change forever.
@@ -18,9 +16,7 @@ module "nsg_privatelink" {
 }
 
 module "vnet" {
-  #checkov:skip=CKV_TF_1:Registry-sourced AVM module pinned to a version constraint; commit-hash pinning does not apply to Terraform Registry sources.
-  source  = "Azure/avm-res-network-virtualnetwork/azurerm"
-  version = "~> 0.23.0"
+  source = "git::https://github.com/Azure/terraform-azurerm-avm-res-network-virtualnetwork.git?ref=874b2d1ce38cd59ca0759d416cb3e174c2543ffb" # v0.23.0
 
   # Off: each apply stamps its time into the telemetry deployment, so every
   # plan (and the nightly drift check) would show a change forever.

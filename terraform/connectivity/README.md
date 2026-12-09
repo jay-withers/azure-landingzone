@@ -28,10 +28,10 @@ action group (`management_workload` + `alert_emails` must resolve there first).
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_nsg_privatelink"></a> [nsg\_privatelink](#module\_nsg\_privatelink) | Azure/avm-res-network-networksecuritygroup/azurerm | ~> 0.7.0 |
-| <a name="module_private_dns_zones"></a> [private\_dns\_zones](#module\_private\_dns\_zones) | Azure/avm-res-network-privatednszone/azurerm | ~> 0.6.0 |
-| <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | Azure/avm-res-resources-resourcegroup/azurerm | ~> 0.5.0 |
-| <a name="module_vnet"></a> [vnet](#module\_vnet) | Azure/avm-res-network-virtualnetwork/azurerm | ~> 0.23.0 |
+| <a name="module_nsg_privatelink"></a> [nsg\_privatelink](#module\_nsg\_privatelink) | git::https://github.com/Azure/terraform-azurerm-avm-res-network-networksecuritygroup.git | 716c5c3f3cb6ee0867a94cce247e03587bb8120f |
+| <a name="module_private_dns_zones"></a> [private\_dns\_zones](#module\_private\_dns\_zones) | git::https://github.com/Azure/terraform-azurerm-avm-res-network-privatednszone.git | 97ed94c12535fac61c3bad293754ba408b8a8d56 |
+| <a name="module_resource_group"></a> [resource\_group](#module\_resource\_group) | git::https://github.com/Azure/terraform-azurerm-avm-res-resources-resourcegroup.git | 4c7e926d9aa11000d7c31a6b4c26100371b2ac62 |
+| <a name="module_vnet"></a> [vnet](#module\_vnet) | git::https://github.com/Azure/terraform-azurerm-avm-res-network-virtualnetwork.git | 874b2d1ce38cd59ca0759d416cb3e174c2543ffb |
 
 ## Resources
 
