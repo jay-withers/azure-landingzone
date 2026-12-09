@@ -106,8 +106,9 @@ private cluster — it is free.
 
 ## Components find each other by name, never by state
 
-A consumer drives the same `Azure/naming` module with the *producer's* suffix and
-then uses a data source. `terraform/governance/data.tf` is the worked example.
+A consumer builds the *producer's* names in its own `locals.naming.tf`, with the
+same formula and the producer's suffix, and then uses a data source. Each
+root's copy names the component whose copy must change with it. `terraform/governance/data.tf` is the worked example.
 
 Do not introduce `terraform_remote_state`. The naming lookup is unchanged by local
 vs remote state, by hand-apply vs per-component pipelines, and by whole-repo vs
@@ -135,9 +136,11 @@ backend never touches ARM.
 
 `bootstrap` keeps its **own state local**, by
 decision: self-hosting would let a bootstrap destroy delete its own state. Do not
-add a `backend.tf` to it. Its names are deterministic — the naming module's
-`unique-seed` is the subscription ID — so lost state means `terraform import`, and
-`landingzones` reproduces the account name with the same seed. Keep the seed: a
+add a `backend.tf` to it. Its names are deterministic — the state accounts' unique
+part is the first four characters of the subscription ID
+(`bootstrap/locals.naming.tf`, as the old naming module's `unique-seed` did) — so
+lost state means `terraform import`, and `landingzones` reproduces the account
+name with the same seed. Keep the seed: a
 random suffix would make the backend literals unrecoverable and break that lookup.
 
 The account is Entra-only (`shared_access_key_enabled = false`). Consequences:
@@ -162,7 +165,8 @@ need no credentials.
 ## Module choices
 
 AVM modules from the Terraform Registry for VNet, NSG, private DNS zone, resource
-group; `Azure/naming` for names. Native `azurerm` resources for the firewall, its
+group; names written out in each root's `locals.naming.tf` (the archived
+`Azure/naming` module's 0.4.4 formula, so no registry module builds them). Native `azurerm` resources for the firewall, its
 policy and public IPs — the `count` toggles and the policy/firewall lifecycle split
 read more plainly on bare resources. Keep that split.
 
