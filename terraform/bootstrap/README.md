@@ -3,9 +3,9 @@
 The two storage accounts Terraform state lives in. Apply it first; nothing else
 can `init` until it exists.
 
-- **`platform`** (`sttfstatedev02d6`): one `<component>.tfstate` per component in
+- **`platform`** (`sttfstatedevcbe0`): one `<component>.tfstate` per component in
   this repo, in the `tfstate` container.
-- **`landingzones`** (`stlzstatedev02d6`): workload state. Empty here; the
+- **`landingzones`** (`stlzstatedevcbe0`): workload state. Empty here; the
   `landingzones` component vends one container per landing zone, granted only to
   that landing zone's identity.
 
@@ -61,7 +61,7 @@ the other components must be in `state_stores.platform.blob_contributors`. See t
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment label, used as the trailing element of every resource name. | `string` | `"dev"` | no |
-| <a name="input_location"></a> [location](#input\_location) | Azure region. | `string` | `"westeurope"` | no |
+| <a name="input_location"></a> [location](#input\_location) | Azure region. | `string` | `"northeurope"` | no |
 | <a name="input_pipeline_identity"></a> [pipeline\_identity](#input\_pipeline\_identity) | This repo's CI apply identity (main.pipeline.tf). `subject` is the OIDC<br/>subject of the `apply` GitHub environment, in the immutable form the repo<br/>issues: `repo:jay-withers@<owner id>/azure-landingzone@<repo id>:environment:apply`. | <pre>object({<br/>    subject = string<br/>  })</pre> | n/a | yes |
 | <a name="input_state_stores"></a> [state\_stores](#input\_state\_stores) | One resource group and storage account per entry. Two keys are required:<br/><br/>- `platform`     : state for this repo's components. Gets a `tfstate` container;<br/>                   every component's backend.tf points here.<br/>- `landingzones` : state for workloads deployed into vended landing zones. Holds<br/>                   no containers of its own — the landingzones component vends<br/>                   one per landing zone, with a grant scoped to that container.<br/><br/>`workload` names the resource group and account, and is hardcoded in backends<br/>(platform) or looked up by name (landingzones), so changing it means<br/>re-migrating state. `blob_contributors` get Storage Blob Data Contributor on the<br/>whole account — admins and the platform pipeline, not workload identities. It is<br/>needed even with Owner on the subscription: shared keys are disabled, and Owner<br/>grants no blob data access. principal\_type is User for a person,<br/>ServicePrincipal for a pipeline identity. | <pre>map(object({<br/>    workload = string<br/>    blob_contributors = optional(list(object({<br/>      object_id      = string<br/>      principal_type = string<br/>    })), [])<br/>  }))</pre> | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Additional tags merged onto every resource. | `map(string)` | `{}` | no |

@@ -2,7 +2,7 @@
 terraform {
   backend "azurerm" {
     resource_group_name  = "rg-tfstate-dev"
-    storage_account_name = "sttfstatedev02d6"
+    storage_account_name = "sttfstatedevcbe0"
     container_name       = "tfstate"
     key                  = "landingzones.tfstate"
     use_azuread_auth     = true

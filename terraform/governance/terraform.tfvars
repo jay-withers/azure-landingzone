@@ -1,6 +1,6 @@
 environment       = "dev"
 allowed_locations = ["westeurope", "northeurope"]
-location          = "westeurope"
+location          = "northeurope"
 
 # Must match management's workload, or the workspace lookup won't resolve.
 management_workload = "mgmt"

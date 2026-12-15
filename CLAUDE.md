@@ -122,7 +122,7 @@ consumers declare the producer's workload explicitly (`management_workload` in
 ## State
 
 Remote, in the `azurerm` backend, except `bootstrap`. Each component's
-`backend.tf` holds literal values (`rg-tfstate-dev` / `sttfstatedev02d6` /
+`backend.tf` holds literal values (`rg-tfstate-dev` / `sttfstatedevcbe0` /
 `tfstate` / `<component>.tfstate`, `use_azuread_auth = true`), because backend
 blocks cannot take variables. A new component copies one and changes `key`.
 

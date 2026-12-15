@@ -13,7 +13,7 @@ variable "allowed_locations" {
 variable "location" {
   type        = string
   description = "Azure region for the diagnostic-settings policy assignments' managed identities. Governance is otherwise region-agnostic — this exists only because a SystemAssigned identity requires one."
-  default     = "westeurope"
+  default     = "northeurope"
 }
 
 variable "management_workload" {

@@ -1,5 +1,5 @@
 environment = "dev"
-location    = "westeurope"
+location    = "northeurope"
 
 # Must match connectivity's workload, or the hub lookups won't resolve.
 hub_workload = "hub"
