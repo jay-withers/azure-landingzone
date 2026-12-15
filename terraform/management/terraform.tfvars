@@ -1,5 +1,5 @@
 environment = "dev"
-location    = "westeurope"
+location    = "northeurope"
 workload    = "mgmt"
 
 log_retention_days = 30

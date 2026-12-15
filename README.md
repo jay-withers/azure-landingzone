@@ -182,8 +182,8 @@ Remote, in `azurerm` backends, across two storage accounts that `bootstrap` crea
 
 | Store | Account | Holds | Who can write |
 | ----- | ------- | ----- | ------------- |
-| platform | `sttfstatedev02d6` in `rg-tfstate-dev` | container `tfstate`, one `<component>.tfstate` per component here | `state_stores.platform.blob_contributors` |
-| landingzones | `stlzstatedev02d6` in `rg-lzstate-dev` | one container per landing zone, named after its key | that landing zone's identity, scoped to its container, plus break-glass admins |
+| platform | `sttfstatedevcbe0` in `rg-tfstate-dev` | container `tfstate`, one `<component>.tfstate` per component here | `state_stores.platform.blob_contributors` |
+| landingzones | `stlzstatedevcbe0` in `rg-lzstate-dev` | one container per landing zone, named after its key | that landing zone's identity, scoped to its container, plus break-glass admins |
 
 Each component's `backend.tf` holds the platform literals, because backend blocks
 cannot take variables. Workload state sits in a separate account so no grant on it,
@@ -220,7 +220,7 @@ State locking is a blob lease. If a crashed run leaves one behind:
 
 ```bash
 az storage blob lease break --auth-mode login \
-  --account-name sttfstatedev02d6 --container-name tfstate --blob-name <component>.tfstate
+  --account-name sttfstatedevcbe0 --container-name tfstate --blob-name <component>.tfstate
 ```
 
 ### Migrating local state

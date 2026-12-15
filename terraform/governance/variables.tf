@@ -13,7 +13,7 @@ variable "allowed_locations" {
 variable "location" {
   type        = string
   description = "Azure region for the diagnostic-settings policy assignments' managed identities. Governance is otherwise region-agnostic — this exists only because a SystemAssigned identity requires one."
-  default     = "westeurope"
+  default     = "northeurope"
 }
 
 variable "management_workload" {
@@ -30,8 +30,8 @@ variable "monthly_budget" {
 
 variable "budget_start_date" {
   type        = string
-  description = "First of a month, RFC3339. Azure rejects a start date more than three months in the past."
-  default     = "2026-09-01T00:00:00Z"
+  description = "First of a month, RFC3339. Azure rejects a start date before the current month on a new subscription, and one more than three months back on an old one."
+  default     = "2026-12-01T00:00:00Z"
 }
 
 variable "budget_alert_emails" {
