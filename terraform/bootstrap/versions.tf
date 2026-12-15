@@ -21,6 +21,14 @@ terraform {
 provider "azurerm" {
   features {}
 
+  # A new subscription hasn't registered these, and later components and repos
+  # fail without them. Already registered ones are skipped.
+  resource_providers_to_register = [
+    "Microsoft.App",
+    "Microsoft.Insights",
+    "Microsoft.OperationalInsights",
+  ]
+
   # Shared keys are off, and the provider's post-create poll uses a key unless
   # told otherwise (KeyBasedAuthenticationNotPermitted).
   storage_use_azuread = true
