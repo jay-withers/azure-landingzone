@@ -10,7 +10,7 @@ state_stores = {
     workload = "tfstate"
     blob_contributors = [
       {
-        object_id      = "b168eef0-d213-406e-a7f9-7b9198d580da" # Jay Withers (Entra user)
+        object_id      = "eef251e7-aeaa-4ba7-b025-9f22eb21f6fb" # Jay Withers (Entra user)
         principal_type = "User"
       },
     ]
@@ -22,7 +22,7 @@ state_stores = {
     workload = "lzstate"
     blob_contributors = [
       {
-        object_id      = "b168eef0-d213-406e-a7f9-7b9198d580da" # Jay Withers (Entra user)
+        object_id      = "eef251e7-aeaa-4ba7-b025-9f22eb21f6fb" # Jay Withers (Entra user)
         principal_type = "User"
       },
     ]
