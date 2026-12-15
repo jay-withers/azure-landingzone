@@ -5,7 +5,7 @@ location          = "northeurope"
 # Must match management's workload, or the workspace lookup won't resolve.
 management_workload = "mgmt"
 
-monthly_budget = 150
+monthly_budget = 10
 
 # No budget is created while this is empty.
 budget_alert_emails = ["withersj888@outlook.com"]
