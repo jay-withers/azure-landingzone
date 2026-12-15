@@ -1,5 +1,5 @@
 environment = "dev"
-location    = "westeurope"
+location    = "northeurope"
 
 tags = {
   owner = "jay"
