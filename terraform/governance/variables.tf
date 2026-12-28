@@ -34,13 +34,13 @@ variable "budget_start_date" {
   default     = "2026-12-01T00:00:00Z"
 }
 
-variable "budget_alert_emails" {
-  type        = list(string)
-  description = "Recipients for budget threshold alerts. No alert is created when empty."
-}
+variable "alert_email_address" {
+  type        = string
+  description = "Where every alert goes. Not committed, as this repo is public: CI reads it from the TF_VAR_ALERT_EMAIL_ADDRESS secret github-repos sets on the `apply` environment, and a local plan needs TF_VAR_alert_email_address exported."
+  sensitive   = true
 
-variable "alert_emails" {
-  type        = list(string)
-  description = "Recipients for operational alerts, routed through management's shared action group. Must match management's alert_emails — an empty list here skips these assignments even if management created the action group, and a non-empty list here with an empty one in management fails to find it. Separate from budget_alert_emails — cost and ops recipients may differ."
-  default     = []
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+$", var.alert_email_address))
+    error_message = "alert_email_address must be an email address."
+  }
 }

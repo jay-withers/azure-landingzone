@@ -10,5 +10,3 @@ daily_quota_gb = 1
 tags = {
   owner = "jay"
 }
-
-alert_emails = ["withersj888@outlook.com"]

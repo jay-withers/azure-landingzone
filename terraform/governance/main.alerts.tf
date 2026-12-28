@@ -1,6 +1,4 @@
 resource "azurerm_monitor_activity_log_alert" "service_health" {
-  count = length(var.alert_emails) > 0 ? 1 : 0
-
   name                = "alert-servicehealth-${var.environment}"
   resource_group_name = local.management_names.resource_group
   location            = "global"
@@ -16,15 +14,13 @@ resource "azurerm_monitor_activity_log_alert" "service_health" {
   }
 
   action {
-    action_group_id = data.azurerm_monitor_action_group.management[0].id
+    action_group_id = data.azurerm_monitor_action_group.management.id
   }
 }
 
 # A Deny blocks the resource operation, which surfaces under Administrative
 # with an Error level, not under the "Policy" category.
 resource "azurerm_monitor_activity_log_alert" "admin_failures" {
-  count = length(var.alert_emails) > 0 ? 1 : 0
-
   name                = "alert-adminfailures-${var.environment}"
   resource_group_name = local.management_names.resource_group
   location            = "global"
@@ -37,14 +33,14 @@ resource "azurerm_monitor_activity_log_alert" "admin_failures" {
   }
 
   action {
-    action_group_id = data.azurerm_monitor_action_group.management[0].id
+    action_group_id = data.azurerm_monitor_action_group.management.id
   }
 }
 
 # One alert per operation, since an activity log alert matches one
 # operation_name. No caller filter: an email per change is the point.
 resource "azurerm_monitor_activity_log_alert" "privilege_change" {
-  for_each = length(var.alert_emails) > 0 ? local.privilege_change_operations : {}
+  for_each = local.privilege_change_operations
 
   name                = "alert-${each.key}-${var.environment}"
   resource_group_name = local.management_names.resource_group
@@ -58,6 +54,6 @@ resource "azurerm_monitor_activity_log_alert" "privilege_change" {
   }
 
   action {
-    action_group_id = data.azurerm_monitor_action_group.management[0].id
+    action_group_id = data.azurerm_monitor_action_group.management.id
   }
 }

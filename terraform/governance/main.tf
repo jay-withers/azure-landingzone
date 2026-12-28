@@ -45,8 +45,6 @@ resource "azurerm_monitor_diagnostic_setting" "activity_log" {
 
 # A budget only notifies; it caps nothing.
 resource "azurerm_consumption_budget_subscription" "this" {
-  count = length(var.budget_alert_emails) > 0 ? 1 : 0
-
   name            = "budget-${var.environment}"
   subscription_id = data.azurerm_subscription.current.id
   amount          = var.monthly_budget
@@ -64,7 +62,7 @@ resource "azurerm_consumption_budget_subscription" "this" {
       threshold      = notification.value
       operator       = "GreaterThan"
       threshold_type = "Actual"
-      contact_emails = var.budget_alert_emails
+      contact_emails = [var.alert_email_address]
     }
   }
 
@@ -73,20 +71,18 @@ resource "azurerm_consumption_budget_subscription" "this" {
     threshold      = 100
     operator       = "GreaterThan"
     threshold_type = "Forecasted"
-    contact_emails = var.budget_alert_emails
+    contact_emails = [var.alert_email_address]
   }
 }
 
 # The budget only sees the monthly total, so a session resource left running
 # shows there days late; this sees the first day's step.
 resource "azurerm_cost_anomaly_alert" "this" {
-  count = length(var.budget_alert_emails) > 0 ? 1 : 0
-
   name            = "anomaly-${var.environment}"
   display_name    = "Cost anomaly (${var.environment})"
   subscription_id = data.azurerm_subscription.current.id
   email_subject   = "Azure cost anomaly in ${data.azurerm_subscription.current.display_name}"
-  email_addresses = var.budget_alert_emails
+  email_addresses = [var.alert_email_address]
 }
 
 resource "azurerm_subscription_policy_assignment" "baseline" {
