@@ -85,18 +85,17 @@ Three more things that matter more than the firewall on this budget:
 - **The Log Analytics daily cap.** Ingestion is billed per GB with no default
   ceiling, and AKS logs will produce several GB/day unattended. `management` sets
   `daily_quota_gb = 1`. This is the most likely cause of a surprise bill.
-- **The budget alert.** Set `budget_alert_emails` in
-  [`governance/terraform.tfvars`](terraform/governance/terraform.tfvars) — no
-  budget is created while it is empty, and a budget only notifies, it never caps.
-  The same addresses get a forecast warning at 100% and Cost Management's daily
+- **The budget alert.** It goes to `alert_email_address`, which isn't committed,
+  as this repo is public: CI reads it from the `TF_VAR_ALERT_EMAIL_ADDRESS` secret
+  github-repos sets on the `apply` environment, and a local plan needs
+  `TF_VAR_alert_email_address` exported. A budget only notifies, it never caps.
+  The same address gets a forecast warning at 100% and Cost Management's daily
   anomaly alert. `monthly_budget` is the Visual Studio credit; on a pay-as-you-go
   subscription nothing stops spend at any figure, so set it to what you'd pay.
-- **The operational alerts.** Separate from the above: set `alert_emails` in
-  [`management/terraform.tfvars`](terraform/management/terraform.tfvars) to get a
-  shared action group and an alert on the Log Analytics daily cap actually being
-  hit — the most direct signal that ingestion just stopped. Set the *same*
-  `alert_emails` in `governance/terraform.tfvars` too (Service Health + failed
-  admin-operation alerts) and it's picked up automatically by `connectivity`'s
+- **The operational alerts.** They go to the same address, through a shared action
+  group in `management`: the Log Analytics daily cap actually being
+  hit — the most direct signal that ingestion just stopped — and `governance`'s
+  Service Health and failed admin-operation alerts. It's picked up automatically by `connectivity`'s
   firewall health/SNAT alerts once `firewall_enabled=true` — no separate toggle,
   they're destroyed along with the firewall when it's switched off. All free
   except the firewall's two metric alerts, ~$0.10/rule/month each while it's on.

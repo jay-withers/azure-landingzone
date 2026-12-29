@@ -8,10 +8,8 @@ resource "azurerm_security_center_subscription_pricing" "cloud_posture" {
 # Without a contact, alerts go only to subscription owners' Entra mailboxes.
 resource "azurerm_security_center_contact" "this" {
   #checkov:skip=CKV_AZURE_20:No phone number. Defender alerts by email, and nobody takes calls for a home lab.
-  count = length(var.alert_emails) > 0 ? 1 : 0
-
   name                = "default"
-  email               = join(";", var.alert_emails)
+  email               = var.alert_email_address
   alert_notifications = true
   alerts_to_admins    = true
 }

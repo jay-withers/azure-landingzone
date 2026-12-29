@@ -26,13 +26,14 @@ jobs:
       id-token: write
       contents: read
       issues: write # terraform-pending and deploy-failed issues
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/management
       environment: dev
       github-environment: apply
       environment-files: false
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+    secrets: inherit
 
   governance:
     needs: management
@@ -41,13 +42,14 @@ jobs:
       id-token: write
       contents: read
       issues: write # terraform-pending and deploy-failed issues
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/governance
       environment: dev
       github-environment: apply
       environment-files: false
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+    secrets: inherit
 
   connectivity:
     needs: governance
@@ -56,13 +58,14 @@ jobs:
       id-token: write
       contents: read
       issues: write # terraform-pending and deploy-failed issues
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/connectivity
       environment: dev
       github-environment: apply
       environment-files: false
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+    secrets: inherit
 
   landingzones:
     needs: connectivity
@@ -71,10 +74,11 @@ jobs:
       id-token: write
       contents: read
       issues: write # terraform-pending and deploy-failed issues
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/landingzones
       environment: dev
       github-environment: apply
       environment-files: false
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+    secrets: inherit

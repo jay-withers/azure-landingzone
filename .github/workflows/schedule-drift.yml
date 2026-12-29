@@ -16,49 +16,53 @@ jobs:
       id-token: write
       contents: read
       issues: write # a clean plan closes a stale deploy-failed issue
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/management
       environment: dev
       github-environment: apply
       environment-files: false
       drift: true
+    secrets: inherit
 
   governance:
     permissions:
       id-token: write
       contents: read
       issues: write # a clean plan closes a stale deploy-failed issue
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/governance
       environment: dev
       github-environment: apply
       environment-files: false
       drift: true
+    secrets: inherit
 
   connectivity:
     permissions:
       id-token: write
       contents: read
       issues: write # a clean plan closes a stale deploy-failed issue
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/connectivity
       environment: dev
       github-environment: apply
       environment-files: false
       drift: true
+    secrets: inherit
 
   landingzones:
     permissions:
       id-token: write
       contents: read
       issues: write # a clean plan closes a stale deploy-failed issue
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@3d9c1b0fa0c55d692fd8ea379e598082acb951e5 # v1.50.5
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       directory: terraform/landingzones
       environment: dev
       github-environment: apply
       environment-files: false
       drift: true
+    secrets: inherit

@@ -3,8 +3,7 @@
 ## Alerting
 
 Two broad subscription-wide activity log alerts, routed to the shared action group
-`management` creates (set `alert_emails` there first, then here — same value in
-both). Service Health covers Azure incidents/maintenance; the other is a broad
+`management` creates. Service Health covers Azure incidents/maintenance; the other is a broad
 net on failed administrative operations, not a precise "policy denial" signal —
 the activity log's `Policy` category covers changes to policy objects, not the
 resource operation a Deny effect actually blocks. That blocked operation surfaces
@@ -20,7 +19,7 @@ That's rare, and it's the record you'd want.
 ## Defender for Cloud and baseline policy
 
 `main.defender.tf` declares foundational CSPM (`CloudPosture`, `Free`) and a
-security contact on `alert_emails`. Every paid Defender plan stays off.
+security contact on `alert_email_address`. Every paid Defender plan stays off.
 
 `local.baseline_policies` assigns five built-in definitions: secure transfer on
 storage (**Deny**), plus Audit on shared-key storage, Key Vault RBAC, HTTPS-only
@@ -90,9 +89,8 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_alert_emails"></a> [alert\_emails](#input\_alert\_emails) | Recipients for operational alerts, routed through management's shared action group. Must match management's alert\_emails — an empty list here skips these assignments even if management created the action group, and a non-empty list here with an empty one in management fails to find it. Separate from budget\_alert\_emails — cost and ops recipients may differ. | `list(string)` | `[]` | no |
+| <a name="input_alert_email_address"></a> [alert\_email\_address](#input\_alert\_email\_address) | Where every alert goes. Not committed, as this repo is public: CI reads it from the TF\_VAR\_ALERT\_EMAIL\_ADDRESS secret github-repos sets on the `apply` environment, and a local plan needs TF\_VAR\_alert\_email\_address exported. | `string` | n/a | yes |
 | <a name="input_allowed_locations"></a> [allowed\_locations](#input\_allowed\_locations) | Regions the allowed-locations policy permits. | `list(string)` | <pre>[<br/>  "westeurope",<br/>  "northeurope"<br/>]</pre> | no |
-| <a name="input_budget_alert_emails"></a> [budget\_alert\_emails](#input\_budget\_alert\_emails) | Recipients for budget threshold alerts. No alert is created when empty. | `list(string)` | n/a | yes |
 | <a name="input_budget_start_date"></a> [budget\_start\_date](#input\_budget\_start\_date) | First of a month, RFC3339. Azure rejects a start date before the current month on a new subscription, and one more than three months back on an old one. | `string` | `"2026-12-01T00:00:00Z"` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment label, used in assignment names. | `string` | `"dev"` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for the diagnostic-settings policy assignments' managed identities. Governance is otherwise region-agnostic — this exists only because a SystemAssigned identity requires one. | `string` | `"northeurope"` | no |

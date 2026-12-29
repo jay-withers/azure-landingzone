@@ -39,8 +39,13 @@ variable "daily_quota_gb" {
   default     = 1
 }
 
-variable "alert_emails" {
-  type        = list(string)
-  description = "Recipients for operational alerts (service health, LA daily cap, firewall) via the shared action group this component creates. Separate from governance's budget_alert_emails — cost and ops recipients may differ. No action group is created while empty."
-  default     = []
+variable "alert_email_address" {
+  type        = string
+  description = "Where every alert goes. Not committed, as this repo is public: CI reads it from the TF_VAR_ALERT_EMAIL_ADDRESS secret github-repos sets on the `apply` environment, and a local plan needs TF_VAR_alert_email_address exported."
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+$", var.alert_email_address))
+    error_message = "alert_email_address must be an email address."
+  }
 }

@@ -1,5 +1,4 @@
-# Only while the firewall alerts need it, so management must be applied with
-# alert_emails before the firewall is enabled.
+# Only while the firewall alerts need it. management must be applied first.
 data "azurerm_monitor_action_group" "management" {
   count = var.firewall_enabled ? 1 : 0
 

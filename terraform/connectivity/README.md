@@ -6,7 +6,7 @@ Two firewall metric alerts (health state, SNAT port utilization), gated on
 `firewall_enabled` exactly like the firewall itself — plain `count`, so unlike a
 policy-deployed alert these are destroyed along with the firewall on toggle-off,
 no orphaned-alert cleanup needed. They notify through `management`'s shared
-action group (`management_workload` + `alert_emails` must resolve there first).
+action group (`management_workload` must resolve there first).
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
