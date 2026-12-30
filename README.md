@@ -1,7 +1,7 @@
 # azure-landingzone
 
 Terraform for a single-subscription Azure landing zone, built as a home lab on a
-Visual Studio subscription's $150/month credit.
+personal subscription with a £10/month budget.
 
 One repo, one component per landing zone concern, one Terraform state each.
 `bootstrap` is applied by hand. The rest plan on every merge and apply when you
@@ -49,16 +49,16 @@ Spokes then deploy into the resource groups `landingzones` vends. They live in
 their own repos: [terraform-root-aks](https://github.com/jay-withers/terraform-root-aks)
 is the one today (the `aks` landing zone).
 
-## Cost, because the credit is the binding constraint
+## Cost, because the budget is the binding constraint
 
-$150/month is about $0.20/hour for everything combined. Two resources in a normal
-landing zone blow straight through that:
+The budget is £10/month for everything combined, and nothing stops spend that goes
+over it. Two resources in a normal landing zone blow straight through that:
 
 | Resource | Hourly | If left running |
 | -------- | ------ | --------------- |
-| Azure Firewall Basic | ~$0.40 | ~$290/mo — **exceeds the whole credit in ~16 days** |
+| Azure Firewall Basic | ~$0.40 | ~$290/mo — **uses the whole budget in under two days** |
 | Azure Firewall Standard | ~$1.25 | ~$910/mo |
-| Azure Bastion Basic | ~$0.19 | ~$140/mo — near enough the entire credit |
+| Azure Bastion Basic | ~$0.19 | ~$140/mo — uses the whole budget in about three days |
 
 The firewall is therefore **off by default** and toggled on per session. Bastion
 isn't here at all — see below.
@@ -90,8 +90,8 @@ Three more things that matter more than the firewall on this budget:
   github-repos sets on the `apply` environment, and a local plan needs
   `TF_VAR_alert_email_address` exported. A budget only notifies, it never caps.
   The same address gets a forecast warning at 100% and Cost Management's daily
-  anomaly alert. `monthly_budget` is the Visual Studio credit; on a pay-as-you-go
-  subscription nothing stops spend at any figure, so set it to what you'd pay.
+  anomaly alert. `monthly_budget` is 10, in the billing currency (GBP): what I'm
+  willing to pay, since no credit or spending limit sits behind it.
 - **The operational alerts.** They go to the same address, through a shared action
   group in `management`: the Log Analytics daily cap actually being
   hit — the most direct signal that ingestion just stopped — and `governance`'s
@@ -121,11 +121,11 @@ What that keeps from the real thing:
 - **Per-landing-zone policy** — `azurerm_resource_group_policy_assignment` scopes
   fine. You lose the *hierarchy*, not policy scoping.
 - **Cost grouping**, since Cost Management groups by resource group — which on a
-  fixed credit is the view that matters.
+  small budget is the view that matters.
 - **`az group delete`** as a teardown primitive.
 
 What it loses: **quota isolation.** vCPU and public IP limits are subscription-wide,
-so one landing zone can starve another. Irrelevant here — the credit runs out first.
+so one landing zone can starve another. Irrelevant here — the budget runs out first.
 
 Also note the workload no longer creates its own resource group. The group *is* the
 thing being vended, and the vended identity has no rights to create resource groups,
