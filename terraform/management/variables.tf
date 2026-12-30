@@ -36,7 +36,7 @@ variable "log_retention_days" {
 variable "daily_quota_gb" {
   type        = number
   description = "Hard ingestion cap per day. Ingestion is billed per GB and is the least predictable cost in the subscription, so this is set rather than left unlimited — see the note in main.tf."
-  default     = 1
+  default     = 0.1
 }
 
 variable "alert_email_address" {

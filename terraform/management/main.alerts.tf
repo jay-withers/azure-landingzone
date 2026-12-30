@@ -29,8 +29,8 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "law_daily_cap" {
   criteria {
     query                   = <<-QUERY
       _LogOperation
-      | where Category == "Ingestion"
-      | where Detail has "Data collection"
+      | where Category =~ "Ingestion"
+      | where Detail contains "OverQuota"
     QUERY
     time_aggregation_method = "Count"
     threshold               = 0
