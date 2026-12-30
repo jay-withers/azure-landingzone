@@ -42,7 +42,7 @@ hit uses it too (`_LogOperation` query — the cap has no metric of its own).
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_alert_email_address"></a> [alert\_email\_address](#input\_alert\_email\_address) | Where every alert goes. Not committed, as this repo is public: CI reads it from the TF\_VAR\_ALERT\_EMAIL\_ADDRESS secret github-repos sets on the `apply` environment, and a local plan needs TF\_VAR\_alert\_email\_address exported. | `string` | n/a | yes |
-| <a name="input_daily_quota_gb"></a> [daily\_quota\_gb](#input\_daily\_quota\_gb) | Hard ingestion cap per day. Ingestion is billed per GB and is the least predictable cost in the subscription, so this is set rather than left unlimited — see the note in main.tf. | `number` | `1` | no |
+| <a name="input_daily_quota_gb"></a> [daily\_quota\_gb](#input\_daily\_quota\_gb) | Hard ingestion cap per day. Ingestion is billed per GB and is the least predictable cost in the subscription, so this is set rather than left unlimited — see the note in main.tf. | `number` | `0.1` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment label, used as the trailing element of every resource name. | `string` | `"dev"` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region. | `string` | `"northeurope"` | no |
 | <a name="input_log_retention_days"></a> [log\_retention\_days](#input\_log\_retention\_days) | Workspace retention. 30 is the floor and is included in the per-GB price; beyond it you pay for retention separately. | `number` | `30` | no |

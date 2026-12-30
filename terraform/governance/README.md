@@ -95,7 +95,7 @@ No modules.
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment label, used in assignment names. | `string` | `"dev"` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for the diagnostic-settings policy assignments' managed identities. Governance is otherwise region-agnostic — this exists only because a SystemAssigned identity requires one. | `string` | `"northeurope"` | no |
 | <a name="input_management_workload"></a> [management\_workload](#input\_management\_workload) | The management component's workload name. Used to locate its Log Analytics workspace — see the naming contract in the repo README. | `string` | `"mgmt"` | no |
-| <a name="input_monthly_budget"></a> [monthly\_budget](#input\_monthly\_budget) | Monthly spend the budget alerts against, in the subscription's billing currency. Set to the Visual Studio credit allowance (150) while that credit lasts. On a pay-as-you-go subscription there is no spending limit behind it, so set it to what you are willing to pay. | `number` | `150` | no |
+| <a name="input_monthly_budget"></a> [monthly\_budget](#input\_monthly\_budget) | Monthly spend the budget alerts against, in the subscription's billing currency. No credit or spending limit sits behind it, so set it to what you are willing to pay. | `number` | `10` | no |
 
 ## Outputs
 

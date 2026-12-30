@@ -73,7 +73,7 @@ remediate: ## Sweep existing resources against a DeployIfNotExists policy (make 
 cost: ## What is switched on, and the hourly rate of the expensive bits
 	@printf "Toggles that bill by the hour:\n\n"
 	@grep -H -E '^firewall_enabled' $(TF_DIR)/connectivity/terraform.tfvars || true
-	@printf "\n  firewall Basic    ~\$$0.40/hr  (~\$$290/mo - exceeds the monthly credit)\n"
+	@printf "\n  firewall Basic    ~\$$0.40/hr  (~\$$290/mo - far over the monthly budget)\n"
 	@printf "  firewall Standard ~\$$1.25/hr  (~\$$910/mo)\n"
 	@printf "\nStanding cost with it off is a few dollars a month: DNS zones, storage, disks.\n"
 	@printf "No bastion here - spokes run the free Developer SKU themselves.\n"

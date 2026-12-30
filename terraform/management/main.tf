@@ -10,8 +10,8 @@ module "resource_group" {
 }
 
 # COST. Ingestion is billed per GB with no ceiling by default, and AKS logs can
-# produce several GB a day. When the cap is hit, ingestion stops until the next
-# UTC day. Raise it deliberately; never remove it.
+# produce several GB a day. When the cap is hit, ingestion stops until the
+# workspace's daily reset. Raise it deliberately; never remove it.
 resource "azurerm_log_analytics_workspace" "this" {
   name                = local.names.log_analytics_workspace
   location            = var.location

@@ -1,6 +1,6 @@
 # Free tier only; declared so a plan shows anyone switching a paid plan on.
 resource "azurerm_security_center_subscription_pricing" "cloud_posture" {
-  #checkov:skip=CKV_AZURE_19:Standard tier bills per resource per month against a $150 credit. Foundational CSPM is the free baseline, chosen deliberately.
+  #checkov:skip=CKV_AZURE_19:Standard tier bills per resource per month against a £10 budget. Foundational CSPM is the free baseline, chosen deliberately.
   tier          = "Free"
   resource_type = "CloudPosture"
 }

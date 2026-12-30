@@ -4,8 +4,8 @@ workload    = "mgmt"
 
 log_retention_days = 30
 
-# 1 GB/day is roughly $2.80/day at the ceiling, well under the monthly credit.
-daily_quota_gb = 1
+# About $8/month at the ceiling, inside the monthly budget. Normal use peaks near 0.005.
+daily_quota_gb = 0.1
 
 tags = {
   owner = "jay"

@@ -84,8 +84,9 @@ Three more things that matter more than the firewall on this budget:
 
 - **The Log Analytics daily cap.** Ingestion is billed per GB with no default
   ceiling, and AKS logs will produce several GB/day unattended. `management` sets
-  `daily_quota_gb = 1`. This is the most likely cause of a surprise bill, and the
-  cap only limits it: a full 1 GB every day is about $84/month, well over the budget.
+  `daily_quota_gb = 0.1`, at most about $8/month. Normal use peaks near 0.005 GB a
+  day, so reaching the cap means something is logging out of control. Collection then
+  stops until the workspace's daily reset, and the alert below emails you.
 - **The budget alert.** It goes to `alert_email_address`, which isn't committed,
   as this repo is public: CI reads it from the `TF_VAR_ALERT_EMAIL_ADDRESS` secret
   github-repos sets on the `apply` environment, and a local plan needs

@@ -1,5 +1,5 @@
 # COST. The most expensive thing here: Basic ~$0.40/hr, Standard ~$1.25/hr.
-# Basic alone would use the monthly credit in about 16 days, so it's a
+# Basic alone would use the monthly budget in under two days, so it's a
 # per-session resource:
 #
 #   make apply C=connectivity TFARGS='-var firewall_enabled=true'
@@ -8,7 +8,7 @@
 # The policy isn't counted: a single-firewall policy is free, so the rules
 # survive the firewall being destroyed.
 resource "azurerm_firewall_policy" "this" {
-  #checkov:skip=CKV_AZURE_220:Requires firewall_sku_tier = Premium, which the monthly credit cannot fund.
+  #checkov:skip=CKV_AZURE_220:Requires firewall_sku_tier = Premium, which the monthly budget cannot fund.
   name                = "afwp-${var.workload}-${var.environment}"
   location            = var.location
   resource_group_name = module.resource_group.name
