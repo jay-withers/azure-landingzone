@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo does
 
 Terraform for a single-subscription Azure landing zone, run as a home lab on a
-Visual Studio subscription's **$150/month credit**. A monorepo with one component
+personal subscription with a **£10/month budget**. A monorepo with one component
 per landing zone concern, each its own root module with its own state, applied
 independently.
 
@@ -79,11 +79,12 @@ without destroying it.
 
 ## The cost constraint is a design constraint
 
-$150/month is about $0.20/hour for everything. Treat any hourly-billed resource as
-a decision, not a default:
+The budget is £10/month for everything (`governance`'s `monthly_budget`), and it only
+sends alerts: no credit or spending limit stops the spend. Treat any hourly-billed
+resource as a decision, not a default:
 
-- **Azure Firewall** (~$0.40/hr Basic, ~$1.25/hr Standard) costs more per month
-  than the entire credit. It is `count`-toggled off by default in `connectivity` and
+- **Azure Firewall** (~$0.40/hr Basic, ~$1.25/hr Standard) uses the
+  whole month's budget in under two days. It is `count`-toggled off by default in `connectivity` and
   turned on per session with `-var`, never left set in tfvars.
 - **Only billable resources toggle.** The firewall subnets, the policy and the route
   table are unconditional; the firewall, its public IPs and the default route are
@@ -91,7 +92,7 @@ a decision, not a default:
   and gating them mutates the VNet on every toggle for no saving.
 - **Do not add a bastion to `connectivity`.** The free Developer SKU cannot reach
   peered VNets so it cannot serve spokes from the hub, and a hub Basic bastion is
-  ~$0.19/hr — about $140/month, near the whole credit. Spokes deploy their own free
+  ~$0.19/hr — about $140/month, many times the budget. Spokes deploy their own free
   Developer bastion instead; `terraform-root-aks` already does.
 - The **firewall policy is not toggled**, deliberately. Policies are free when
   attached to a single firewall, so rules persist across the firewall being
@@ -245,7 +246,7 @@ topic-scoped names. Put new blocks in the right file from the start.
 Every skip carries a justification. Never skip `CKV_TF_1`: modules are pinned by commit SHA. One pattern recurs:
 
 - `CKV_AZURE_220` (firewall IDPS) — Premium-only, and Premium is ~$1,280/month
-  against a $150 credit. The tier is the constraint, not the setting.
+  against a £10 budget. The tier is the constraint, not the setting.
 
 Checkov does not pass `--download-external-modules` (matching the template), so
 resources created inside the AVM modules are not scanned — only what the components
